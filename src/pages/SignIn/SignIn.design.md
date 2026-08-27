@@ -50,7 +50,7 @@ FRAME 27821:7158  "page/Login/SignIn"  402×874
 | `OSBarTopNavigation` | 없음 (기본값) | Figma 변수 기본값과 일치 (Figma) |
 | `Header` | `title="" hasTitle={false} onSlotStartClick={onBack}` | `hasTitle=false` 는 `get_design_context(27821:7158)` 방출값(Figma). `onSlotStartClick` 자체는 Figma 근거 없음 — 요청자가 "뒤로가기 → 로그인 화면 복귀"를 콜백으로 열라고 명시 |
 | `TextSetTitle` | `title="회원가입"` | Figma 텍스트 노드 `I27821:7162;27683:4420` (Figma). size 는 세트 기본값 `xl` (component property 오버라이드 없음) |
-| `TextFieldText` | `label="아이디" required={false} input onClear` | 라벨·placeholder·`*` 없음 = `get_design_context` 방출값(Figma) |
+| `TextFieldText` | `label="이메일" required={false} input onClear` | `*` 없음 = `get_design_context` 방출값(Figma). 라벨·placeholder·`input.type`·`autoComplete` 는 Figma 문구("아이디")가 아니라 사용자가 명시적으로 확정한 값 — 아래 "아이디 → 이메일 필드 전환" 절 참조 |
 | `TextFieldPassword` | `label="비밀번호" input onClear` | 라벨·`*` 있음 = `get_design_context` 방출값(Figma). `required` 는 컴포넌트 기본값(true) |
 | `Button` | `variant="filled-secondary"` `className="flex-1"` `isDisabled` `onClick` | `hierarchy` · 배경 변수 `button/secondary-fill` · flex-grow 1 · basis 0 은 Figma. `isDisabled` 로직은 PRD 동작 규칙 + 요청자 지시(라우팅 범위 밖) |
 
@@ -74,6 +74,29 @@ FRAME 27821:7158  "page/Login/SignIn"  402×874
 | `27821:7165` 비밀번호 | `…35:14372` + `…35:14373` 2개 | 있다 (`text/brand`) |
 
 `page/Login` 의 같은 관측(`Login.design.md`)과 동일하다.
+
+## 아이디 → 이메일 필드 전환 (Figma 아님, 사용자 명시 확정)
+
+Figma `27821:7164` 인스턴스의 라벨·placeholder 문구는 "아이디"다. 그런데 실제 인증을
+Supabase 이메일/비밀번호 표준 인증으로 연동하기로 하면서, PRD 상 임의 아이디 문자열
+(영문/숫자 4~20자)로 설계돼 있던 이 필드를 **사용자가 명시적으로 이메일 입력 용도로
+전환하기로 확정**했다 — `Login.tsx` 의 아이디 필드와 같은 전환이고 같은 근거다
+(`Login.design.md` "아이디 → 이메일 필드 전환" 절 참조). Figma 재조사로 얻은 값이
+아니고, 그렇게 표시하지 않는다.
+
+| 값 | Figma 값 | 실제 적용 값 | 출처 |
+|---|---|---|---|
+| `label` | "아이디" | "이메일" | 사용자 명시 확정 (Figma 아님) |
+| `input.placeholder` | "아이디를 입력해 주세요" | "이메일을 입력해 주세요" | 사용자 명시 확정 (Figma 아님) |
+| `input.type` | (없음 — 컴포넌트 기본값 `text`) | `"email"` | 사용자 명시 확정. `TextFieldText` 의 `input` prop 은 이미 `InputHTMLAttributes<HTMLInputElement>` 전체를 받아 `type` 을 지원해 컴포넌트 타입 확장이 필요 없었다(`Login.design.md` 참조) |
+| `input.autoComplete` | `"username"` | `"email"` | 사용자 명시 확정. 시각 값이 아니라 HTML 표준 autocomplete 토큰 |
+
+`required={false}` 는 그대로 유지했다 — Figma 관측(`*` 없음, 위 "아이디 라벨의 `*` 가
+꺼진 근거" 절 참조)이고 이번 전환과 무관하다.
+
+`onSignUp` prop 의 이름·시그니처(`(id: string, password: string) => ...`)는 바꾸지
+않았다(변경 범위 최소화, 원칙 3). 다만 `id` 파라미터가 이제 이메일 주소를 담는다는
+점을 `SignIn.tsx` 의 JSDoc에 명시했다.
 
 ## 사용 토큰
 

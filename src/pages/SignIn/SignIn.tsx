@@ -32,6 +32,10 @@ export interface SignInProps {
    * 돌려주는 API 계약이 아직 없어 필드별로 나눌 수 없다 — Login 과 같은 방식으로
    * 두 필드를 함께 오류 상태로 바꾸고 비밀번호 필드 하단에 문구를 표시한다.
    * 이 절충은 `SignIn.design.md` 에 적었다.
+   *
+   * ⚠ 이 `id` 파라미터는 이제 이메일 주소를 담는다 — Supabase 표준 이메일/비밀번호
+   * 인증 연동을 위해 사용자가 명시적으로 확정한 값이며, Figma 근거가 아니다. prop
+   * 이름·시그니처는 변경 범위 최소화를 위해 그대로 유지했다.
    */
   onSignUp?: (id: string, password: string) => string | void | Promise<string | void>;
 }
@@ -138,18 +142,21 @@ export function SignIn({ onBack, onSignUp }: SignInProps) {
 
         {/* Fields 27821:7163 */}
         <div className="flex w-full flex-col gap-40 pt-64">
-          {/* 27821:7164 — 이 인스턴스는 필수 표시 `*` 가 꺼져 있다. */}
+          {/* 27821:7164 — 이 인스턴스는 필수 표시 `*` 가 꺼져 있다.
+              라벨·placeholder·type·autoComplete 는 Figma 문구("아이디")가 아니라
+              사용자가 명시적으로 확정한 이메일 필드 전환 지시를 따른다 — 근거는
+              `SignIn.design.md` "아이디 → 이메일 필드 전환" 절 참조. */}
           <TextFieldText
-            label="아이디"
+            label="이메일"
             required={false}
             {...fieldErrorProps}
             input={{
               id: 'signin-id',
               name: 'username',
+              type: 'email',
               value: id,
-              // Figma 27821:7164 의 문구가 그대로 placeholder 다 (변수 text/disabled-onLight).
-              placeholder: '아이디를 입력해 주세요',
-              autoComplete: 'username',
+              placeholder: '이메일을 입력해 주세요',
+              autoComplete: 'email',
               onChange: (event) => setId(event.target.value),
             }}
             onClear={() => setId('')}

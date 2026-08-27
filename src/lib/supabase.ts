@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type AuthError } from '@supabase/supabase-js'
 
 /*
  * Supabase 클라이언트 — 앱 전체에서 이 인스턴스 하나만 쓴다.
@@ -19,3 +19,31 @@ export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_ANON_KEY,
 )
+
+/**
+ * Supabase Auth 에러(영문)를 화면 도움말 문구용 한글 메시지로 옮긴다.
+ * `Login.tsx`/`SignIn.tsx` 의 `onLogin`/`onSignUp` 은 실패 시 문자열을 기대한다
+ * (성공은 `undefined`) — 그 계약에 맞춰 여기서 값을 만든다.
+ *
+ * `error_code` 는 Supabase 가 안정적으로 유지하는 식별자라 문구(`message`) 대신
+ * 이것으로 분기한다 — 문구는 버전에 따라 바뀔 수 있어 매칭 근거로 쓰지 않는다.
+ */
+export function toAuthErrorMessage(error: AuthError | null): string | undefined {
+  if (!error) return undefined
+  switch (error.code) {
+    case 'invalid_credentials':
+      return '이메일 또는 비밀번호가 올바르지 않습니다.'
+    case 'email_not_confirmed':
+      return '이메일 인증이 완료되지 않았습니다. 메일함을 확인해 주세요.'
+    case 'user_already_exists':
+      return '이미 가입된 이메일입니다.'
+    case 'weak_password':
+      return '비밀번호가 너무 약합니다. 다른 비밀번호를 입력해 주세요.'
+    case 'email_address_invalid':
+      return '올바른 이메일 주소를 입력해 주세요.'
+    case 'over_email_send_rate_limit':
+      return '요청이 많아 잠시 후 다시 시도해 주세요.'
+    default:
+      return error.message
+  }
+}
