@@ -53,6 +53,22 @@ export interface ListCheckboxProps extends Omit<HTMLAttributes<HTMLDivElement>, 
    * MCP 가 그 property 이름을 내주지 않는다. `hasIconEnd` 와 같은 형태를 따랐다.
    */
   hasDivider?: boolean;
+  /**
+   * 끝 셰브론(`hasIconEnd=true`) 전용 탭 핸들러. **Figma 근거가 없다** — 두 심볼
+   * (60:23786 · 60:23802) 안에 셰브론만의 hit area 가 없다(이 파일 상단 docstring
+   * "이 컴포넌트는 체크박스 행의 그림이다" 참조).
+   *
+   * `page/Consent`(27683:3187)를 구현하며 요청자가 명시한 동작 — "각 항목의 화살표(>)
+   * 탭 시 약관 전문 보기로 이동. 화살표 탭 핸들러는 콜백 prop 으로만 열어두고(안 넘기면
+   * no-op)" — 를 만족하려면 셰브론이 행 전체 클릭(체크 토글)과 **분리된** 탭 영역이어야
+   * 한다. Figma 가 이 분리를 정의하지 않았으므로 요청자 지시를 근거로 열었다
+   * (`Header.onSlotStartClick`이 같은 이유로 Figma 근거 없이 열린 것과 같은 성격).
+   *
+   * 넘기면 셰브론이 `<button>` 이 되어 `stopPropagation` 으로 행의 `onClick` 을
+   * 막는다. 넘기지 않으면 셰브론은 이전과 같은 장식 아이콘이고 행 전체 `onClick` 만
+   * 동작한다 — 이 prop 이 없던 호출부의 렌더 결과는 바뀌지 않는다.
+   */
+  onIconEndClick?: () => void;
 }
 
 /**
@@ -157,6 +173,7 @@ export function ListCheckbox({
   size = 'default',
   hasIconEnd = true,
   hasDivider = true,
+  onIconEndClick,
   className = '',
   ...props
 }: ListCheckboxProps) {
@@ -173,8 +190,24 @@ export function ListCheckbox({
       {/* Text Set Title 27737:6056 · 27737:6082 — size=sm, description=false */}
       <TextSetTitle size="sm" title={title} className="min-w-0 flex-1" />
 
-      {/* slot-end 60:23792 · 60:23808 → instance Icon/chevronRight-small-line 60:23793 · 60:23809 */}
-      {hasIconEnd ? <Icon name="chevronRight-small" /> : null}
+      {/* slot-end 60:23792 · 60:23808 → instance Icon/chevronRight-small-line 60:23793 · 60:23809.
+          onIconEndClick 이 있으면 행의 onClick 과 분리된 탭 영역이 된다 (위 prop 주석 참조). */}
+      {hasIconEnd ? (
+        onIconEndClick ? (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onIconEndClick();
+            }}
+            className="flex shrink-0 items-center"
+          >
+            <Icon name="chevronRight-small" />
+          </button>
+        ) : (
+          <Icon name="chevronRight-small" />
+        )
+      ) : null}
 
       {/* Divider 27742:6589 · 27742:6596 — Figma 에서 절대 배치(bottom=0)다 */}
       {hasDivider ? <Divider className="absolute inset-x-0 bottom-0" /> : null}
